@@ -13,19 +13,37 @@ The app and widget share one local record. The grid follows the original paper s
 3. Drag the widget into place. Resize it to fit a spare page or keep it compact. The columns adjust automatically.
 4. Scroll and tap cells directly, or tap the header to open the app. Both views follow the system light or dark theme.
 
+### Tap the header for tools
+
+| To do this | Choose |
+| --- | --- |
+| Jump to a number or label | **Find**, then **Prev** or **Next** for duplicates |
+| Pick unmarked cells for an amount | **Smart Sum**, choose a strategy, then review and confirm |
+| See a seven-day chart, streaks, estimates and dates | **Statistics** or tap the progress bar |
+| Change colour, units, count vs amount, deadline, cell size, haptics or daily reminder | **Settings** |
+| Undo the last change, filter, sort, pick a random cell, lock or mark several | **More** |
+| Edit, reorder, archive, restore, duplicate, reset or delete | **Manage** |
+| Save a PDF or CSV, share a PNG, back up or restore | **Export** |
+
+Smart Sum considers each cell once. The app shows the amount left if an exact match is unavailable. Large searches use a bounded approximation, identified in the confirmation dialog. No marks change until you confirm.
+
+The app and widget timestamp new marks locally. Unmarking removes the timestamp. Undo restores the last change, including dates. Older marks display as undated and do not count toward daily statistics. Pace uses the past seven days and includes today when calculating time left.
+
 ### Custom grids and printing
 
-Tap the app header and choose **New grid**. Enter a range such as `1-100` in ascending or shuffled order, or paste a list. Enter positive whole numbers up to 2,147,483,647. Ranges generate cells on demand. Pasted lists and saved marks use device memory. Repeated numbers are tracked independently.
+Tap the app header and choose **New grid**. Choose Numbers, Savings, Days, Calendar, Chapters, Text tasks, Countdown, Percentage, Repeated amount or Alphabet. For Numbers, enter a range such as `1-100` in ascending or shuffled order, or paste a list. Enter positive whole numbers up to 2,147,483,647. Ranges generate cells on demand. Pasted lists and saved marks use device memory. Repeated numbers are tracked independently.
 
-Use **Edit grid** to rename a custom grid or change its numbers. Matching marks carry over, and you can cancel if an edit would remove marks. **Delete** requires confirmation and returns linked widgets to Mission 416. The original grid is protected.
+Use **Manage → Edit grid** to rename a custom grid or change its numbers. Matching marks carry over, and you can cancel if an edit would remove marks. **Delete** requires confirmation and returns linked widgets to Mission 416. The original grid is protected.
 
 Swipe left or right to switch grids, or use **Switch grid**. Add **Mission 416 - Choose grid** from the home screen to pin a specific grid. The standard widget stays on the original mission. Wide headers show the remaining sum and cell count.
 
-Choose **Blank PDF** or **Progress PDF** in the app to save a printable portrait sheet offline. For more than 100 pages, select a part to export. [Download the original 16 × 26 grid](docs/Mission416-A4.pdf).
+Under **Export**, choose **Blank PDF** or **Progress PDF** in the app to save a printable portrait sheet offline. For more than 100 pages, select a part to export. [Download the original 16 × 26 grid](docs/Mission416-A4.pdf).
 
 ### Keep your progress
 
-No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **the header → Backup** and keep the text file somewhere safe. Use **Restore** to replace your current selection after confirmation.
+No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **Export → Backup all grids** and keep the JSON file somewhere safe. Restoring it replaces the original mission and adds custom grids as copies. The older single-grid text format stores numbers and selections only.
+
+Daily reminders are off by default. The app uses notification permission for optional reminders and receives reboot events to reschedule them. Android may delay reminders to conserve battery. The app only shares a progress image when you select a destination in the Android share sheet.
 
 ## Builds
 
@@ -59,6 +77,14 @@ For a stable release, update the version in [AndroidManifest.xml](AndroidManifes
 | [Widget.java](src/Widget.java) and [Cells.java](src/Cells.java) | Widget updates, cell rendering and compatibility with older Android versions |
 | [Resources](res/) | Layouts, X marks and theme colors |
 | [Regression tests](tests/ProgressTest.java) | Checks against the original sequence and known selections |
+
+## Roadmap
+
+Additional widget styles are planned for a future version, including a compact summary, a quick-action widget and a multi-grid dashboard.
+
+## Release notes
+
+**v1.4** adds progress bars, Smart Sum, search, filters, history, pace, grid types, colour settings and the tools above. The [manual emulator check](.github/workflows/device.yml) runs separately from the standard push build.
 
 **v1.3** adds editing and deletion for custom grids, larger ranges, an icon menu and animated swipes.
 

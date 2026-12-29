@@ -87,7 +87,7 @@ final class Stats {
             long left=ChronoUnit.DAYS.between(today,LocalDate.parse(b.deadline))+1;
             line(a,box,"Target   "+b.deadline+(left<=0?" · Past due":"\n"+left+" days including today · "+(estimate<=left?"On pace":recent==0?"No recent activity":"Behind pace")+
                 "\nRequired per day   "+(b.bySum?b.fmt((long)Math.ceil(distance/(double)left)):((long)Math.ceil(distance/(double)left))+" cells")+
-                "\nRequired this week   "+b.fmt((long)Math.ceil(distance/(double)left*Math.min(7,left)))),false);
+                "\nRequired this week   "+(b.bySum?b.fmt((long)Math.ceil(distance/(double)left*Math.min(7,left))):((long)Math.ceil(distance/(double)left*Math.min(7,left)))+" cells")),false);
         }
         new AlertDialog.Builder(a).setTitle(b.name).setView(scroll).setPositiveButton("Done",null)
             .setNeutralButton("History",(d,i)->show(a,true)).show();

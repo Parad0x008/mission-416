@@ -32,6 +32,21 @@ public class Widget extends AppWidgetProvider {
 
         for(int id:ids){
             Board b=new Board(c,Progress.prefs(c).getString("pin"+id,"original"));
+            boolean inline=android.os.Build.VERSION.SDK_INT>=31 && b.values.length<=416;
+            RemoteViews v=frame(c,m,id,b,inline);
+            m.updateAppWidget(id,v);
+            if(!inline){
+                m.notifyAppWidgetViewDataChanged(id,R.id.grid);
+                RemoteViews header=new RemoteViews(c.getPackageName(),R.layout.widget);
+                header.setTextViewText(R.id.sum,b.amount());
+                header.setTextViewText(R.id.count,b.count());
+                header.setTextViewText(R.id.balance,b.balance());
+                header.setTextViewText(R.id.left,b.left());
+                m.partiallyUpdateAppWidget(id,header);
+            }
+        }
+    }
+    static RemoteViews frame(Context c,AppWidgetManager m,int id,Board b,boolean inline){
             RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
             v.setTextViewText(R.id.sum,b.amount());
             v.setTextViewText(R.id.count,b.count());
@@ -45,7 +60,7 @@ public class Widget extends AppWidgetProvider {
             v.setViewVisibility(R.id.remaining,width>0 && width<300*c.getResources().getConfiguration().fontScale?8:0);
             v.setOnClickPendingIntent(R.id.header,PendingIntent.getActivity(c,id,new Intent(c,Main.class).putExtra("board",b.id),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
             // Send the header and every cell in one launcher update on Android 12+.
-            boolean inline=android.os.Build.VERSION.SDK_INT>=31 && b.values.length<=416;
+
             if(inline){
                 RemoteViews.RemoteCollectionItems.Builder items=new RemoteViews.RemoteCollectionItems.Builder()
                     .setHasStableIds(true).setViewTypeCount(1);
@@ -55,18 +70,6 @@ public class Widget extends AppWidgetProvider {
                 v.setRemoteAdapter(R.id.grid,new Intent(c,Cells.class).putExtra("board",b.id).setData(Uri.parse("mission://grid/"+id+"/"+b.id)));
             }
             v.setPendingIntentTemplate(R.id.grid,PendingIntent.getBroadcast(c,id,new Intent(c,Widget.class).setAction(TAP).putExtra("board",b.id),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
-            m.updateAppWidget(id,v);
-            if(!inline){
-                m.notifyAppWidgetViewDataChanged(id,R.id.grid);
-                RemoteViews header=new RemoteViews(c.getPackageName(),R.layout.widget);
-                header.setTextViewText(R.id.sum,b.amount());
-                header.setTextViewText(R.id.count,b.count());
-                header.setTextViewText(R.id.balance,b.balance());
-                header.setTextViewText(R.id.left,b.left());
-                m.partiallyUpdateAppWidget(id,header);
-            }
-        }
+            return v;
     }
 }
-
-

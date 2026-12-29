@@ -19,16 +19,34 @@ jobs:
           sudo setfacl -m "u:$USER:rw" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-34;default;x86_64" >/dev/null
-          echo no | avdmanager create avd -n check -k "system-images;android-34;default;x86_64" -d pixel_5
-          nohup emulator -avd check -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/mission-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | avdmanager create avd -n check -p "$ANDROID_AVD_HOME/check.avd" -k "system-images;android-34;default;x86_64" -d pixel_5
+          test -s "$ANDROID_AVD_HOME/check.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/check.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/check.ini"
+          emulator -list-avds
+      - name: Add isolated widget check to test APK only
+        run: |
+          cp tests/WidgetCheck.java src/
+          sed -i 's|</application>|<activity android:name=".WidgetCheck" android:exported="true"/></application>|' AndroidManifest.xml
+          echo '-keep public class app.mission.grid416.WidgetCheck { public <init>(); }' >> shrink.pro
       - name: Build preview
         shell: pwsh
         run: ./build.ps1 -Preview
       - name: Exercise installed APK
         run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          adb start-server
+          emulator -avd check -no-window -no-audio -gpu swiftshader -no-snapshot -no-boot-anim -cores 2 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          EMUPID=$!
+          trap 'tail -60 "$RUNNER_TEMP/emulator.log"; adb devices' ERR
+          sleep 8
+          kill -0 "$EMUPID"
           timeout 210 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
           adb shell input keyevent 82
+          adb shell wm dismiss-keyguard
           adb install Mission416-preview.apk
-          python3 tests/device.py
+          timeout 300 python3 tests/device.py
       - if: failure()
         run: adb logcat -b crash -d | tail -100 || true

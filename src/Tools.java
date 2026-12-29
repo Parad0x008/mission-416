@@ -188,7 +188,7 @@ final class Tools {
             case 11:search();break;
             case 12:smart();break;
             case 13:Stats.show(a,false);break;
-            case 14:list("Export & restore",new String[]{"Progress PDF","Blank PDF","CSV spreadsheet","Share progress image","Backup this grid","Restore grid","Backup all grids","Restore all grids"},i->{
+            case 14:list("Export & restore",new String[]{"Progress PDF","Blank PDF","CSV spreadsheet","Share progress image","Save marks (legacy)","Restore marks (legacy)","Backup all grids","Restore all grids"},i->{
                 if(i==0||i==1)a.action(i+2);
                 else if(i==4||i==5)a.action(i);
                 else FilesIO.open(a,new int[]{0,0,20,21,0,0,22,23}[i]);
@@ -291,7 +291,8 @@ final class Tools {
             for(int j=0;j<text.length;j++)text[j]=m.atDay(j+1).format(java.time.format.DateTimeFormatter.ofPattern("d MMM EEE",Locale.ENGLISH));
             values=new Numbers(1,text.length,0);
         }else if(i==5||i==9){
-            text=i==9?"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""):labels(raw);
+            if(i==9){text=new String[26];for(int j=0;j<26;j++)text[j]=""+(char)(65+j);}
+            else text=labels(raw);
             values=new Numbers(1,text.length,0);
         }else if(i==8){
             int[] pair=Board.parse(raw);

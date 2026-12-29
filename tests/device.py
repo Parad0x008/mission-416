@@ -13,7 +13,7 @@ def find(label):
         adb("uiautomator", "dump", "/sdcard/tree.xml")
         nodes = list(ET.fromstring(adb("cat", "/sdcard/tree.xml")).iter("node"))
         for node in nodes:
-            if label in (node.get("text"), node.get("content-desc")) or node.get("content-desc", "").startswith(label+","):
+            if label.casefold() == node.get("text","").casefold() or label == node.get("content-desc") or node.get("content-desc", "").startswith(label+","):
                 return node
     raise AssertionError((label, [(n.get("text"),n.get("content-desc")) for n in nodes][:20]))
 
@@ -23,6 +23,15 @@ def tap(label):
     adb("input","tap",str((x+r)//2),str((y+b)//2))
     print("Tapped",label,flush=True)
 
+adb("am","start","-W","-n","app.mission.grid416.preview/app.mission.grid416.WidgetCheck")
+find("0 / 86,736")
+tap("157")
+find("157 / 86,736")
+tap("157")
+find("0 / 86,736")
+print(adb("logcat","-d","-s","MissionCheck:I"))
+adb("input","keyevent","4")
+time.sleep(1)
 adb("am","start","-W","-n","app.mission.grid416.preview/app.mission.grid416.Main")
 find("0 / 86,736")
 tap("157")
