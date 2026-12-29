@@ -4,7 +4,7 @@ import android.widget.*;
 import android.view.View;
 public class Cells extends RemoteViewsService {
     static RemoteViews tile(Context c,int pos,Board b){
-        int n=b.values[pos];
+        int n=b.values.at(pos);
         boolean done=b.done(pos);
         RemoteViews r=new RemoteViews(c.getPackageName(),R.layout.cell);
         r.setTextViewText(R.id.number,""+n);
@@ -33,5 +33,6 @@ public class Cells extends RemoteViewsService {
         };
     }
 }
+
 
 

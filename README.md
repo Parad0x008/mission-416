@@ -15,15 +15,17 @@ The app and widget share one local record. The grid follows the original paper s
 
 ### Custom grids and printing
 
-Tap the app header and choose **Create grid**. Enter a range such as `1-100` in ascending or shuffled order, or paste a list. Each grid supports 1–416 cells with values from 1 to 9,999. Repeated numbers are tracked independently.
+Tap the app header and choose **New grid**. Enter a range such as `1-100` in ascending or shuffled order, or paste a list. Enter positive whole numbers up to 2,147,483,647. Ranges generate cells on demand. Pasted lists and saved marks use device memory. Repeated numbers are tracked independently.
+
+Use **Edit grid** to rename a custom grid or change its numbers. Matching marks carry over, and you can cancel if an edit would remove marks. **Delete** requires confirmation and returns linked widgets to Mission 416. The original grid is protected.
 
 Swipe left or right to switch grids, or use **Switch grid**. Add **Mission 416 - Choose grid** from the home screen to pin a specific grid. The standard widget stays on the original mission. Wide headers show the remaining sum and cell count.
 
-Choose **Blank A4 PDF** or **A4 PDF with progress** in the app to save a printable portrait sheet offline. [Download the original 16 × 26 grid](docs/Mission416-A4.pdf).
+Choose **Blank PDF** or **Progress PDF** in the app to save a printable portrait sheet offline. For more than 100 pages, select a part to export. [Download the original 16 × 26 grid](docs/Mission416-A4.pdf).
 
 ### Keep your progress
 
-No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **the header → Save backup** and keep the text file somewhere safe. Use **Restore backup** to replace your current selection after confirmation.
+No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **the header → Backup** and keep the text file somewhere safe. Use **Restore** to replace your current selection after confirmation.
 
 ## Builds
 
@@ -58,7 +60,10 @@ For a stable release, update the version in [AndroidManifest.xml](AndroidManifes
 | [Resources](res/) | Layouts, X marks and theme colors |
 | [Regression tests](tests/ProgressTest.java) | Checks against the original sequence and known selections |
 
+**v1.3** adds editing and deletion for custom grids, larger ranges, an icon menu and animated swipes.
+
 **v1.2** adds custom grids, pinned widgets, remaining totals, printable PDFs and R8 minification.
 
-**v1.1** fixes the widget header refresh. On Android 12 and newer, the header and grid now arrive together in one update.
+**v1.1** fixes the widget header refresh. For grids up to 416 cells on Android 12 and newer, the header and grid now arrive together in one update.
+
 

@@ -23,7 +23,27 @@ class ProgressTest {
         assert custom.done(1) && !custom.done(0) && custom.amount().equals("50 / 200");
         Board original=new Board(Progress.order,new HashSet<>(Arrays.asList("252 119 52 328 352 211 1 301".split(" "))),true);
         assert original.balance().equals("85,120") && original.left().equals("408 left");
+        for(int size:new int[]{1,417,1000,10001,65536}){
+            Numbers shuffled=new Numbers(1,size,1973);
+            Numbers copy=Numbers.decode(shuffled.encode());
+            boolean[] seen=new boolean[size];
+            for(int p=0;p<size;p++){
+                int n=shuffled.at(p);
+                assert n==copy.at(p) && !seen[n-1];
+                seen[n-1]=true;
+                assert shuffled.permute(n-1,true)==p;
+            }
+        }
+        Numbers huge=new Numbers(1,Integer.MAX_VALUE,0);
+        assert huge.total==2305843008139952128L && huge.at(2000000000)==2000000001;
+        Numbers large=new Numbers(1,100000,0);
+        assert large.total==5000050000L;
+        Numbers edited=new Numbers(50,100000,321);
+        Set<String> moved=large.transfer(edited,new HashSet<>(Arrays.asList("0","599")));
+        assert moved.size()==1 && edited.at(Integer.parseInt(moved.iterator().next()))==600;
+        assert custom.values.transfer(new Numbers(new int[]{50,50,100,20}),custom.marks).equals(custom.marks);
         System.out.println("Sequence, count, sum and undo checks passed.");
     }
 }
+
 

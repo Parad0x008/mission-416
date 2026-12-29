@@ -12,7 +12,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
     GridView grid;
     BaseAdapter adapter=new BaseAdapter(){
         public int getCount(){return board.values.length;}
-        public Integer getItem(int p){return board.values[p];}
+        public Integer getItem(int p){return board.values.at(p);}
         public long getItemId(int p){return p;}
         public View getView(int p,View v,ViewGroup parent){
             if(v==null)v=getLayoutInflater().inflate(R.layout.cell,parent,false);
@@ -29,6 +29,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
     public void onCreate(Bundle b){
         super.onCreate(b);
         if((getResources().getConfiguration().uiMode&48)==32)setTheme(android.R.style.Theme_Material_NoActionBar);
+        if(b!=null)pdfStart=b.getInt("pdfStart",0);
         setContentView(R.layout.widget);
         board=new Board(this,b==null?getIntent().getStringExtra("board"):b.getString("board"));
         View panel=(View)findViewById(R.id.header).getParent();
@@ -46,7 +47,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
             android.util.DisplayMetrics dm=getResources().getDisplayMetrics();
             findViewById(R.id.remaining).setVisibility(r-l<280*dm.scaledDensity?View.GONE:View.VISIBLE);
         });
-        header.setOnClickListener(v->menu());
+        header.setOnClickListener(v->Actions.show(this,board));
         grid=findViewById(R.id.grid);
         update();
         grid.setAdapter(adapter);
@@ -58,6 +59,11 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         super.onDestroy();
     }
     Board board;
+    int pdfStart;
+    protected void onResume(){
+        super.onResume();
+        update();
+    }
     float downX,downY;
     boolean swiping;
     public boolean dispatchTouchEvent(MotionEvent e){
@@ -77,7 +83,15 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
             if(action==MotionEvent.ACTION_UP && Math.abs(dx)>48*getResources().getDisplayMetrics().density){
                 List<String> ids=Board.ids(this);
                 int next=ids.indexOf(board.id)+(dx<0?1:-1);
-                if(next>=0 && next<ids.size())select(ids.get(next));
+                if(next>=0 && next<ids.size()){
+                    select(ids.get(next));
+                    View panel=(View)grid.getParent();
+                    panel.animate().cancel();
+                    panel.setTranslationX((dx<0?1:-1)*panel.getWidth()*.32f);
+                    panel.setAlpha(.45f);
+                    panel.animate().translationX(0).alpha(1).setDuration(235)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+                }
             }
             return true;
         }
@@ -90,6 +104,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         toast(board.name);
     }
     public void onSaveInstanceState(Bundle state){
+        state.putInt("pdfStart",pdfStart);
         state.putString("board",board.id);
         super.onSaveInstanceState(state);
     }
@@ -106,22 +121,48 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         adapter.notifyDataSetChanged();
     }
     void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
-    void menu(){
-        new AlertDialog.Builder(this).setTitle(board.name)
-        .setItems(new String[]{"Switch grid","Create grid","A4 PDF with progress","Blank A4 PDF","Save backup","Restore backup","Reset this grid"},(d,i)->{
-            if(i==0){
+    void action(int i){
+            if(i==7)edit(true);
+            else if(i==8){
+                Board target=board;
+                new AlertDialog.Builder(this).setTitle("Delete "+target.name+"?")
+                    .setMessage("This removes the grid and its progress. Its widgets will show Mission 416.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Delete",(d,w)->{
+                        select("original");
+                        target.delete(this);
+                    }).show();
+            }
+            else if(i==0){
                 List<String> ids=Board.ids(this);
                 String[] names=new String[ids.size()];
                 for(int j=0;j<ids.size();j++)names[j]=new Board(this,ids.get(j)).name;
                 new AlertDialog.Builder(this).setTitle("Switch grid").setItems(names,(dialog,j)->select(ids.get(j))).show();
-            }else if(i==1)create();
+            }else if(i==1)edit(false);
             else if(i==6)confirm(new HashSet<>());
-            else startActivityForResult(new Intent(i==5?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT)
-                .setType(i<4?"application/pdf":"text/plain").addCategory(Intent.CATEGORY_OPENABLE)
-                .putExtra(Intent.EXTRA_TITLE,"Mission416-"+board.id+(i==2?"-progress.pdf":i==3?"-blank.pdf":".txt")),i);
-        }).show();
+            else if((i==2||i==3)&&board.values.length>Sheet.BATCH){
+                int parts=(board.values.length-1)/Sheet.BATCH+1;
+                EditText part=new EditText(this);
+                part.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+                part.setHint("Part 1 to "+parts);
+                AlertDialog pick=new AlertDialog.Builder(this).setTitle("Export PDF in parts")
+                    .setMessage("Each file holds up to 100 pages. Choose a part from 1 to "+parts+".")
+                    .setView(part).setNegativeButton("Cancel",null).setPositiveButton("Export",null).show();
+                pick.getButton(-1).setOnClickListener(v->{
+                    try{
+                        int n=Integer.parseInt(part.getText().toString());
+                        if(n<1||n>parts)throw new NumberFormatException();
+                        pick.dismiss();file(i,(n-1)*Sheet.BATCH);
+                    }catch(NumberFormatException ex){part.setError("Enter 1 to "+parts);}
+                });
+            }else file(i,0);
     }
-    void create(){
+    void file(int i,int start){
+            pdfStart=start;
+            startActivityForResult(new Intent(i==5?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT)
+                .setType(i<4?"application/pdf":"text/plain").addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_TITLE,"Mission416-"+board.id+(start==0?"":"-part"+(1+start/Sheet.BATCH))+(i==2?"-progress.pdf":i==3?"-blank.pdf":".txt")),i);
+    }
+    void edit(boolean editing){
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad=(int)(20*getResources().getDisplayMetrics().density);
@@ -138,36 +179,56 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
                 input.setHint(i==2?"10, 20, 10, 50":"1-100");
             }
         });
+        if(editing){
+            name.setText(board.name);
+            Numbers old=board.values;
+            mode.setSelection(old.list!=null?2:old.seed==0?1:0);
+            input.setText(old.list!=null?old.encode():old.lo+"-"+old.hi);
+        }
         TextView help=new TextView(this);
-        help.setText("Up to 416 cells. Use numbers from 1 to 9,999. Separate pasted values with spaces, commas or new lines.");
+        help.setText("Use a range like 1-1000 or paste positive whole numbers. Separate pasted values with spaces, commas or new lines.");
         box.addView(name);box.addView(mode);box.addView(input);box.addView(help);
         ScrollView scroll=new ScrollView(this);scroll.addView(box);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Create grid").setView(scroll)
-            .setNegativeButton("Cancel",null).setPositiveButton("Create",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(editing?"Edit grid":"Create grid").setView(scroll)
+            .setNegativeButton("Cancel",null).setPositiveButton(editing?"Save":"Create",null).show();
         dialog.getButton(-1).setOnClickListener(v->{
             String title=name.getText().toString().trim();
             if(title.isEmpty()||title.length()>24){name.setError("Use 1 to 24 characters");return;}
-            for(String id:Board.ids(this))if(new Board(this,id).name.equalsIgnoreCase(title)){
+            for(String id:Board.ids(this))if((!editing||!id.equals(board.id))&&new Board(this,id).name.equalsIgnoreCase(title)){
                 name.setError("Choose another name");return;
             }
             int choice=mode.getSelectedItemPosition();
             String raw=input.getText().toString().trim();
-            int[] a;
+            Numbers a;
             try{
-                if(choice==2)a=Board.parse(raw);
+                if(choice==2)a=new Numbers(Board.parse(raw));
                 else{
                     String[] ends=raw.split("\\s*[-–]\\s*",-1);
                     if(ends.length!=2)throw new IllegalArgumentException();
                     int lo=Integer.parseInt(ends[0]),hi=Integer.parseInt(ends[1]);
-                    if(lo<1||hi>9999||hi<lo||hi-lo>=416)throw new IllegalArgumentException();
-                    a=new int[hi-lo+1];
-                    Random random=new Random();
-                    for(int i=0;i<a.length;i++){
-                        int j=choice==0?random.nextInt(i+1):i;
-                        a[i]=a[j];a[j]=lo+i;
+                    int seed=0;
+                    if(choice==0){
+                        seed=editing?board.values.seed:0;
+                        if(seed==0)seed=new Random().nextInt()|1;
                     }
+                    a=new Numbers(lo,hi,seed);
                 }
-            }catch(IllegalArgumentException ex){input.setError("Check the format and limits");return;}
+            }catch(IllegalArgumentException ex){input.setError("Enter positive whole numbers or a valid range");return;}
+            if(editing){
+                Board target=board;
+                Set<String> kept=target.values.transfer(a,target.marks);
+                int lost=target.marks.size()-kept.size();
+                Runnable save=()->{
+                    target.edit(this,title,a,kept);
+                    select(target.id);
+                    dialog.dismiss();
+                };
+                if(lost>0)new AlertDialog.Builder(this).setTitle("Remove "+lost+" marks?")
+                    .setMessage("These completed numbers are missing from the edited grid.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Save changes",(d,w)->save.run()).show();
+                else save.run();
+                return;
+            }
             select(Board.create(this,title,a));
             dialog.dismiss();
         });
@@ -182,14 +243,15 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         if(result!=RESULT_OK||data==null)return;
         try{
             if(code==2||code==3){
-                Set<Integer> crossed=new HashSet<>();
-                if(code==2)for(int i=0;i<board.values.length;i++)if(board.done(i))crossed.add(i);
-                try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){
-                    Sheet.write(out,board.name,board.values,crossed);
-                }
-                toast("A4 PDF saved");
+                Board snapshot=board;int offset=pdfStart;
+                new Thread(()->{
+                    try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){
+                        Sheet.write(out,snapshot,code==2,offset);
+                        runOnUiThread(()->toast("A4 PDF saved"));
+                    }catch(Exception e){runOnUiThread(()->toast("Could not save PDF"));}
+                }).start();
             }else if(code==4){
-                String prefix=board.id.equals("original")?"Mission416":"MissionGrid\n"+Board.csv(board.values);
+                String prefix=board.id.equals("original")?"Mission416":"MissionGrid\n"+board.values.encode();
                 try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){
                     out.write((prefix+"\n"+String.join("\n",board.marks)).getBytes("UTF-8"));
                 }
@@ -199,7 +261,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
                     String format=in.readLine();
                     boolean custom="MissionGrid".equals(format);
                     if(!custom&&!"Mission416".equals(format))throw new IOException();
-                    int[] values=custom?Board.parse(in.readLine()):Progress.order;
+                    Numbers values=custom?Numbers.decode(in.readLine()):new Numbers(Progress.order);
                     Set<String> s=new HashSet<>();
                     String line;
                     while((line=in.readLine())!=null){
@@ -207,7 +269,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
                         if(n<(custom?0:1)||n>=(custom?values.length:417)||!s.add(""+n))throw new IOException();
                     }
                     if(!custom){select("original");confirm(s);}
-                    else if(!board.id.equals("original")&&Arrays.equals(values,board.values))confirm(s);
+                    else if(!board.id.equals("original")&&values.encode().equals(board.values.encode()))confirm(s);
                     else new AlertDialog.Builder(this).setTitle("Restore as a new grid?")
                         .setNegativeButton("Cancel",null).setPositiveButton("Create",(d,i)->{
                             select(Board.create(this,"Restored "+System.currentTimeMillis(),values));
