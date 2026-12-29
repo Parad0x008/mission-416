@@ -11,6 +11,10 @@
 <TextView android:gravity="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/left" android:text="416 left" android:textSize="13sp" android:textColor="@color/accent"/>
 </LinearLayout>
 </LinearLayout>
+<LinearLayout android:id="@+id/progressRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingBottom="4dp">
+<ProgressBar android:id="@+id/meter" style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="8dp" android:progressTint="@color/accent" android:max="10000"/>
+<TextView android:id="@+id/percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="8dp" android:textColor="@color/accent" android:textSize="12sp"/>
+</LinearLayout>
 <GridView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/grid" android:numColumns="auto_fit" android:columnWidth="48dp" android:stretchMode="columnWidth" android:verticalSpacing="4dp" android:horizontalSpacing="4dp" android:scrollbars="vertical"/>
 </LinearLayout>
 

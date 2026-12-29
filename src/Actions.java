@@ -24,9 +24,9 @@ final class Actions {
         title.setTextColor(a.getColor(R.color.ink));
         title.setPadding(gap,gap,gap,4*gap);
         box.addView(title);
-        String[] names={"Switch grid","New grid","Edit grid","Progress PDF","Blank PDF","Backup","Restore","Reset","Delete"};
-        int[] icons={R.drawable.action0,R.drawable.action1,R.drawable.action2,R.drawable.action3,R.drawable.action4,R.drawable.action5,R.drawable.action6,R.drawable.action7,R.drawable.action8};
-        int[] actions={0,1,7,2,3,4,5,6,8};
+        String[] names={"Switch grid","New grid","Manage","Find","Smart Sum","Statistics","Export","Settings","More"};
+        int[] icons={R.drawable.action0,R.drawable.action1,R.drawable.action2,R.drawable.find,R.drawable.sigma,R.drawable.stats,R.drawable.action5,R.drawable.settings,R.drawable.more};
+        int[] actions={0,1,10,11,12,13,14,15,16};
         LinearLayout row=null;
         for(int i=0;i<actions.length;i++){
             if(i%3==0){row=new LinearLayout(a);box.addView(row);}
@@ -39,17 +39,12 @@ final class Actions {
             tile.setPadding(gap,3*gap,gap,3*gap);
             Drawable icon=a.getDrawable(icons[i]).mutate();
             int ink=a.getColor(R.color.ink);
-            if(action==8){
-                ink=(a.getResources().getConfiguration().uiMode&48)==32?0xffffa599:0xffb33226;
-                icon.setTint(ink);
-            }
+            icon.setTint(b.accent(a));
             tile.setTextColor(ink);
             tile.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);
             tile.setCompoundDrawablePadding(2*gap);
             tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33009966),a.getDrawable(R.drawable.plain),null));
-            if(b.id.equals("original")&&(action==7||action==8)){
-                tile.setAlpha(.38f);tile.setEnabled(false);
-            }else tile.setOnClickListener(v->{dialog.dismiss();a.action(action);});
+            tile.setOnClickListener(v->{dialog.dismiss();a.action(action);});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
             lp.setMargins(gap,gap,gap,gap);
             row.addView(tile,lp);

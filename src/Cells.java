@@ -4,13 +4,14 @@ import android.widget.*;
 import android.view.View;
 public class Cells extends RemoteViewsService {
     static RemoteViews tile(Context c,int pos,Board b){
-        int n=b.values.at(pos);
+
         boolean done=b.done(pos);
         RemoteViews r=new RemoteViews(c.getPackageName(),R.layout.cell);
-        r.setTextViewText(R.id.number,""+n);
+        r.setTextViewText(R.id.number,b.label(pos));
+        if(b.labels!=null)r.setInt(R.id.number,"setMaxLines",2);
         r.setInt(R.id.number,"setBackgroundResource",done?R.drawable.done:R.drawable.plain);
         r.setViewVisibility(R.id.cross,done?View.VISIBLE:View.GONE);
-        r.setContentDescription(R.id.tile,Progress.label(n,done));
+        r.setContentDescription(R.id.tile,b.label(pos)+(done?", completed":", available"));
         r.setOnClickFillInIntent(R.id.tile,new Intent().putExtra("pos",pos));
         return r;
     }

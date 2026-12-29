@@ -49,6 +49,6 @@ java -jar "$tools/lib/apksigner.jar" sign --v1-signing-enabled false --ks $key -
 Remove-Item Env:MISSION_PASS
 java -jar "$tools/lib/apksigner.jar" verify --verbose $apk
 $permissions=aapt2 dump permissions $apk
-if($permissions -match 'uses-permission'){throw 'Unexpected permission in offline build'}
+if($permissions | Where-Object {$_ -match 'uses-permission' -and $_ -notmatch 'android\.permission\.(POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED)\b'}){throw 'Unexpected permission in offline build'}
 Get-FileHash $apk
 

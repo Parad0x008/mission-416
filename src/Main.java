@@ -10,19 +10,35 @@ import java.io.*;
 public class Main extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     
     GridView grid;
+    Tools tools;
+    Positions view;
     BaseAdapter adapter=new BaseAdapter(){
-        public int getCount(){return board.values.length;}
-        public Integer getItem(int p){return board.values.at(p);}
+        public int getCount(){return view.size();}
+        public Integer getItem(int p){return board.values.at(view.at(p));}
         public long getItemId(int p){return p;}
         public View getView(int p,View v,ViewGroup parent){
             if(v==null)v=getLayoutInflater().inflate(R.layout.cell,parent,false);
-            int n=getItem(p);
-            boolean done=board.done(p);
+
+            int pos=view.at(p);
+            boolean done=board.done(pos);
             TextView t=v.findViewById(R.id.number);
-            t.setText(""+n);
+            t.setText(board.label(pos));
+            t.setMaxLines(board.labels==null?1:2);
+            v.getLayoutParams().height=tools.dp(tools.width());
+            ImageView cross=v.findViewById(R.id.cross);
+            if(board.color==0)cross.clearColorFilter();else cross.setColorFilter(board.accent(Main.this));
+            v.setAlpha(tools.bulk!=null&&!tools.bulk.contains(pos)?.56f:1f);
+            boolean picked=tools.focus==pos||(tools.bulk!=null&&tools.bulk.contains(pos));
+            v.setBackgroundColor(0);
+            v.setForeground(null);
+            if(picked){
+                android.graphics.drawable.GradientDrawable frame=new android.graphics.drawable.GradientDrawable();
+                frame.setStroke(tools.dp(3),board.accent(Main.this));frame.setCornerRadius(tools.dp(9));v.setForeground(frame);
+            }
+            t.setTextColor(tools.focus==pos||(tools.bulk!=null&&tools.bulk.contains(pos))?board.accent(Main.this):getColor(R.color.ink));
             t.setBackgroundResource(done?R.drawable.done:R.drawable.plain);
             v.findViewById(R.id.cross).setVisibility(done?View.VISIBLE:View.GONE);
-            v.setContentDescription(Progress.label(n,done));
+            v.setContentDescription(board.label(pos)+(done?", completed":", available"));
             return v;
         }
     };
@@ -49,10 +65,21 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         });
         header.setOnClickListener(v->Actions.show(this,board));
         grid=findViewById(R.id.grid);
+        tools=new Tools(this);
         update();
         grid.setAdapter(adapter);
-        grid.setOnItemClickListener((a,v,p,id)->board.toggle(this,p));
+        grid.setOnItemClickListener((a,v,p,id)->tools.tap(v,view.at(p)));
+        tools.restoreScroll();
+        Reminder.schedule(this);
         Progress.prefs(this).registerOnSharedPreferenceChangeListener(this);
+    }
+    protected void onPause(){tools.remember();super.onPause();}
+    public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==70&&(results.length==0||results[0]!=0)){
+            Progress.prefs(this).edit().remove("alarm").apply();
+            Reminder.schedule(this);toast("Notification access denied. Reminder off.");
+        }
     }
     public void onDestroy(){
         Progress.prefs(this).unregisterOnSharedPreferenceChangeListener(this);
@@ -98,10 +125,11 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         return super.dispatchTouchEvent(e);
     }
     void select(String id){
+        tools.remember();tools.clear();
         board=new Board(this,id);
         update();
-        grid.setSelection(0);
-        toast(board.name);
+        tools.restoreScroll();
+
     }
     public void onSaveInstanceState(Bundle state){
         state.putInt("pdfStart",pdfStart);
@@ -113,15 +141,19 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
     }
     void update(){
         board=new Board(this,board.id);
-        ((TextView)findViewById(R.id.title)).setText(board.name+"  ⋮");
+        ((TextView)findViewById(R.id.title)).setText(board.title()+"  ⋮");
         ((TextView)findViewById(R.id.sum)).setText(board.amount());
         ((TextView)findViewById(R.id.count)).setText(board.count());
         ((TextView)findViewById(R.id.balance)).setText(board.balance());
         ((TextView)findViewById(R.id.left)).setText(board.left());
+        view=new Positions(board,tools.filter);
+        tools.render();
         adapter.notifyDataSetChanged();
     }
     void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
     void action(int i){
+            if(i>=10){tools.menu(i);return;}
+            if(board.locked&&(i==5||i==6||i==7||i==8)){toast("Unlock this grid first");return;}
             if(i==7)edit(true);
             else if(i==8){
                 Board target=board;
@@ -137,7 +169,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
                 String[] names=new String[ids.size()];
                 for(int j=0;j<ids.size();j++)names[j]=new Board(this,ids.get(j)).name;
                 new AlertDialog.Builder(this).setTitle("Switch grid").setItems(names,(dialog,j)->select(ids.get(j))).show();
-            }else if(i==1)edit(false);
+            }else if(i==1)tools.create();
             else if(i==6)confirm(new HashSet<>());
             else if((i==2||i==3)&&board.values.length>Sheet.BATCH){
                 int parts=(board.values.length-1)/Sheet.BATCH+1;
@@ -194,7 +226,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
         dialog.getButton(-1).setOnClickListener(v->{
             String title=name.getText().toString().trim();
             if(title.isEmpty()||title.length()>24){name.setError("Use 1 to 24 characters");return;}
-            for(String id:Board.ids(this))if((!editing||!id.equals(board.id))&&new Board(this,id).name.equalsIgnoreCase(title)){
+            for(String id:Board.all(this))if((!editing||!id.equals(board.id))&&new Board(this,id).name.equalsIgnoreCase(title)){
                 name.setError("Choose another name");return;
             }
             int choice=mode.getSelectedItemPosition();
@@ -236,12 +268,13 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
     void confirm(Set<String> s){
         new AlertDialog.Builder(this).setTitle("Replace progress on "+board.name+"?")
         .setMessage("This will leave "+s.size()+" completed numbers.").setNegativeButton("Cancel",null)
-        .setPositiveButton("Replace",(d,i)->board.save(this,s)).show();
+        .setPositiveButton("Replace",(d,i)->board.change(this,s,false)).show();
     }
     protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
         if(result!=RESULT_OK||data==null)return;
         try{
+            if(code>=20){FilesIO.result(this,code,data.getData());return;}
             if(code==2||code==3){
                 Board snapshot=board;int offset=pdfStart;
                 new Thread(()->{
@@ -273,7 +306,7 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
                     else new AlertDialog.Builder(this).setTitle("Restore as a new grid?")
                         .setNegativeButton("Cancel",null).setPositiveButton("Create",(d,i)->{
                             select(Board.create(this,"Restored "+System.currentTimeMillis(),values));
-                            board.save(this,s);
+                            board.change(this,s,false);
                         }).show();
                 }
             }

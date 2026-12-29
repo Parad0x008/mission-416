@@ -4,3 +4,5 @@
 -keep public class app.mission.grid416.CustomWidget { public <init>(); }
 -keep public class app.mission.grid416.Cells { public <init>(); }
 -keep public class app.mission.grid416.Picker { public <init>(); }
+
+-keep public class app.mission.grid416.Reminder { public <init>(); }

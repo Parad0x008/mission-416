@@ -11,7 +11,7 @@ final class Sheet {
         PdfDocument doc=new PdfDocument();
         try{
             Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-            int cols=Math.min(16,(int)Math.ceil(Math.sqrt(values.length*0.615)));
+            int cols=Math.min(board.labels==null?16:5,(int)Math.ceil(Math.sqrt(values.length*0.615)));
             int rows=1+(values.length-1)/cols;
             int perPage=cols*26;
             int end=offset+Math.min(BATCH,values.length-offset);
@@ -25,7 +25,7 @@ final class Sheet {
                 p.setTextSize(20);
                 c.drawText(board.name,34,49,p);
                 p.setTextSize(11);
-                c.drawText("Completed   "+(progress?board.marks.size():0)+" / "+values.length+"       Sum   "+(progress?board.sum:0)+" / "+board.total,34,70,p);
+                c.drawText("Completed   "+(progress?board.marks.size():0)+" / "+values.length+(board.hidden?"":"       Sum   "+board.fmt(progress?board.sum:0)+" / "+board.fmt(board.total)),34,70,p);
                 p.setTextAlign(Paint.Align.CENTER);
                 float w=527f/cols,h=Math.min(64,702f/Math.min(rows,26));
                 p.setTextSize(11);
@@ -44,7 +44,7 @@ final class Sheet {
                     }
                     p.setColor(Color.BLACK);
                     p.setStyle(Paint.Style.FILL);
-                    String number=""+values.at(i);
+                    String number=board.label(i);
                     p.setTextSize(Math.min(11,(w-3)/(number.length()*.6f)));
                     c.drawText(number,x+w/2,y+h/2+4,p);
                 }

@@ -35,9 +35,12 @@ public class Widget extends AppWidgetProvider {
             RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
             v.setTextViewText(R.id.sum,b.amount());
             v.setTextViewText(R.id.count,b.count());
-            v.setTextViewText(R.id.title,b.name+"  ↗");
+            v.setTextViewText(R.id.title,b.title()+"  ↗");
             v.setTextViewText(R.id.balance,b.balance());
             v.setTextViewText(R.id.left,b.left());
+            v.setTextViewText(R.id.percent,b.percent());
+            v.setProgressBar(R.id.meter,10000,(int)Math.round(10000*b.fraction()),false);
+            for(int field:new int[]{R.id.title,R.id.percent,R.id.count,R.id.left})v.setTextColor(field,b.accent(c));
             int width=m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
             v.setViewVisibility(R.id.remaining,width>0 && width<300*c.getResources().getConfiguration().fontScale?8:0);
             v.setOnClickPendingIntent(R.id.header,PendingIntent.getActivity(c,id,new Intent(c,Main.class).putExtra("board",b.id),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));

@@ -42,7 +42,42 @@ class ProgressTest {
         Set<String> moved=large.transfer(edited,new HashSet<>(Arrays.asList("0","599")));
         assert moved.size()==1 && edited.at(Integer.parseInt(moved.iterator().next()))==600;
         assert custom.values.transfer(new Numbers(new int[]{50,50,100,20}),custom.marks).equals(custom.marks);
-        System.out.println("Sequence, count, sum and undo checks passed.");
+        assert original.percent().equals("1.92%");
+        original.bySum=true;
+        assert original.percent().equals("1.86%");
+        assert Positions.find(custom,"50").equals(Arrays.asList(0,1));
+        Positions todo=new Positions(custom,2);
+        assert todo.size()==2 && todo.at(0)==0 && todo.at(1)==2;
+        assert new Positions(custom,1).at(0)==1;
+        assert new Positions(custom,5).at(0)==2;
+        assert new Positions(original,1).size()==8;
+        assert new Sums(custom,100,0).cells.equals(Collections.singletonList(2));
+        assert new Sums(custom,129,3).sum==100;
+        assert new Sums(original,500,0).sum==500;
+        Random rng=new Random(416);
+        for(int trial=0;trial<200;trial++){
+            int[] pool=rng.ints(10,1,45).toArray();
+            int goal=1+rng.nextInt(200);
+            Board test=new Board(pool,Collections.singleton("2"),false);
+            int top=0,min=0,max=0;
+            for(int mask=0;mask<1024;mask++){
+                if((mask&4)!=0)continue;
+                int sum=0;
+                for(int p=0;p<10;p++)if((mask&(1<<p))!=0)sum+=pool[p];
+                if(sum>goal||sum<top)continue;
+                int count=Integer.bitCount(mask);
+                if(sum>top){min=max=count;top=sum;}
+                min=Math.min(min,count);max=Math.max(max,count);
+            }
+            for(int mode=0;mode<4;mode++){
+                Sums result=new Sums(test,goal,mode);
+                assert !result.cells.contains(2);
+                assert result.sum==top && result.cells.size()==new HashSet<>(result.cells).size();
+                if(mode==0)assert result.cells.size()==min;
+                if(mode==1)assert result.cells.size()==max;
+            }
+        }
+        System.out.println("Grid, progress, search, filters and 800 Smart Sum comparisons passed.");
     }
 }
 
