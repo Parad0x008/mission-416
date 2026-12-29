@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mission.grid416" android:versionCode="2" android:versionName="1.1">
+<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+<application android:label="Mission 416" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<activity android:name=".Main" android:exported="true" android:configChanges="keyboardHidden|orientation|screenSize">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+<receiver android:name=".Widget" android:exported="false">
+<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/></receiver>
+<service android:name=".Cells" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
+</application></manifest>
+

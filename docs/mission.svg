@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" font-family="Arial,sans-serif">
+<rect width="980" height="340" fill="#073931" rx="22"/>
+<text x="54" y="92" fill="#b7efce" font-size="17" letter-spacing="4">ANDROID  /  OFFLINE</text>
+<text x="50" y="177" font-size="79" font-weight="bold" fill="white">Mission <tspan fill="#e4ffa2">416</tspan></text>
+<text x="54" y="233" font-size="24" fill="#d2e9df">One grid. Every number counts.</text>
+<g transform="translate(536 28)" fill="#112d2b" font-size="18" font-weight="bold">
+<rect width="392" height="284" rx="24" fill="#eaf1ee"/>
+<text x="25" y="34" font-size="14" fill="#09614d" letter-spacing="2">MISSION 416</text>
+<text x="25" y="67" font-size="27">1,060 / 86,736</text>
+<text x="25" y="92" font-size="16" font-weight="normal" fill="#09614d">4 / 416 completed</text>
+<g transform="translate(25 110)"><g transform="translate(0,0)"><rect width="52" height="46" rx="9" fill="#bde9cf"/><text x="26" y="30" text-anchor="middle">157</text><path d="M8 7L44 39M8 39L44 7" stroke="#007149" stroke-width="3" opacity=".75"/></g>
+<g transform="translate(58,0)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">189</text></g>
+<g transform="translate(116,0)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">131</text></g>
+<g transform="translate(174,0)"><rect width="52" height="46" rx="9" fill="#bde9cf"/><text x="26" y="30" text-anchor="middle">395</text><path d="M8 7L44 39M8 39L44 7" stroke="#007149" stroke-width="3" opacity=".75"/></g>
+<g transform="translate(232,0)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">2</text></g>
+<g transform="translate(290,0)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">284</text></g>
+<g transform="translate(0,52)"><rect width="52" height="46" rx="9" fill="#bde9cf"/><text x="26" y="30" text-anchor="middle">346</text><path d="M8 7L44 39M8 39L44 7" stroke="#007149" stroke-width="3" opacity=".75"/></g>
+<g transform="translate(58,52)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">88</text></g>
+<g transform="translate(116,52)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">315</text></g>
+<g transform="translate(174,52)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">247</text></g>
+<g transform="translate(232,52)"><rect width="52" height="46" rx="9" fill="#bde9cf"/><text x="26" y="30" text-anchor="middle">162</text><path d="M8 7L44 39M8 39L44 7" stroke="#007149" stroke-width="3" opacity=".75"/></g>
+<g transform="translate(290,52)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">41</text></g>
+<g transform="translate(0,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">290</text></g>
+<g transform="translate(58,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">241</text></g>
+<g transform="translate(116,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">256</text></g>
+<g transform="translate(174,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">195</text></g>
+<g transform="translate(232,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">224</text></g>
+<g transform="translate(290,104)"><rect width="52" height="46" rx="9" fill="white"/><text x="26" y="30" text-anchor="middle">147</text></g></g></g></svg>

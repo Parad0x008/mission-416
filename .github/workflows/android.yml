@@ -1,0 +1,27 @@
+name: Android APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Test, build and verify preview
+        shell: pwsh
+        run: ./build.ps1 -Preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mission416-preview-${{ github.run_number }}
+          path: Mission416-preview.apk
+          if-no-files-found: error
+          retention-days: 30

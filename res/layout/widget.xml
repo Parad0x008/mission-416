@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/panel">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/header" android:orientation="vertical" android:paddingBottom="8dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="MISSION 416    ↗" android:textStyle="bold" android:letterSpacing="0.12" android:textSize="12sp" android:textColor="@color/accent"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/sum" android:text="0 / 86,736" android:textStyle="bold" android:textSize="21sp" android:textColor="@color/ink"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/count" android:text="0 / 416 completed" android:textSize="13sp" android:textColor="@color/accent"/>
+</LinearLayout>
+<GridView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/grid" android:numColumns="auto_fit" android:columnWidth="48dp" android:stretchMode="columnWidth" android:verticalSpacing="4dp" android:horizontalSpacing="4dp" android:scrollbars="vertical"/>
+</LinearLayout>

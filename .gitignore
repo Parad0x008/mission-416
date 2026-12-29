@@ -1,0 +1,15 @@
+sdk/
+out/
+signing.*
+*.p12
+*.jks
+*.keystore
+*.pass
+*.apk
+*.idsig
+.env*
+local.properties
+mission-preview.png
+sequence.txt
+.idea/
+.vscode/

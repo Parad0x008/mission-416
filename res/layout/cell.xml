@@ -1,0 +1,4 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tile" android:layout_width="match_parent" android:layout_height="48dp">
+<TextView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/number" android:gravity="center" android:background="@drawable/plain" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/ink"/>
+<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/cross" android:src="@drawable/cross" android:scaleType="fitXY" android:visibility="gone"/>
+</FrameLayout>
