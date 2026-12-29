@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mission.grid416" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mission.grid416" android:versionCode="3" android:versionName="1.2">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <application android:label="Mission 416" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".Main" android:exported="true" android:configChanges="keyboardHidden|orientation|screenSize">
@@ -6,6 +6,14 @@
 <receiver android:name=".Widget" android:exported="false">
 <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
 <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/></receiver>
+<receiver android:name=".CustomWidget" android:label="Mission 416 - Choose grid" android:exported="false">
+<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+<meta-data android:name="android.appwidget.provider" android:resource="@xml/custom"/></receiver>
+<activity android:name=".Picker" android:exported="true">
+<intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+</activity>
 <service android:name=".Cells" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
 </application></manifest>
+
+
 

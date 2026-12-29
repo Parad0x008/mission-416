@@ -7,14 +7,6 @@ final class Progress {
     static final String KEY="marks";
     static SharedPreferences prefs(Context c){return c.getSharedPreferences("mission",0);}
     static Set<String> read(Context c){return prefs(c).getStringSet(KEY, Collections.emptySet());}
-    static void toggle(Context c,int n){
-        if(n<1 || n>416)return;
-        Set<String> s=new HashSet<>(read(c));
-        String k=""+n;
-        if(!s.remove(k))s.add(k);
-        prefs(c).edit().putStringSet(KEY,s).apply();
-        Widget.refresh(c);
-    }
     static String sum(Set<String> s){
         int total=0;
         for(String n:s)total+=Integer.parseInt(n);
@@ -23,4 +15,5 @@ final class Progress {
     static String count(Set<String> s){return s.size()+" / 416 completed";}
     static String label(int n, boolean done){return n+(done?", completed, tap to undo":", tap to complete");}
 }
+
 

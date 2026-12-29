@@ -13,9 +13,17 @@ The app and widget share one local record. The grid follows the original paper s
 3. Drag the widget into place. Resize it to fit a spare page or keep it compact. The columns adjust automatically.
 4. Scroll and tap cells directly, or tap the header to open the app. Both views follow the system light or dark theme.
 
+### Custom grids and printing
+
+Tap the app header and choose **Create grid**. Enter a range such as `1-100` in ascending or shuffled order, or paste a list. Each grid supports 1–416 cells with values from 1 to 9,999. Repeated numbers are tracked independently.
+
+Swipe left or right to switch grids, or use **Switch grid**. Add **Mission 416 - Choose grid** from the home screen to pin a specific grid. The standard widget stays on the original mission. Wide headers show the remaining sum and cell count.
+
+Choose **Blank A4 PDF** or **A4 PDF with progress** in the app to save a printable portrait sheet offline. [Download the original 16 × 26 grid](docs/Mission416-A4.pdf).
+
 ### Keep your progress
 
-No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **Menu → Save backup** and keep the text file somewhere safe. Use **Restore backup** to replace your current selection after confirmation.
+No account, analytics, or internet permission. Progress stays in the app’s local storage. Before switching phones or uninstalling, choose **the header → Save backup** and keep the text file somewhere safe. Use **Restore backup** to replace your current selection after confirmation.
 
 ## Builds
 
@@ -42,10 +50,15 @@ For a stable release, update the version in [AndroidManifest.xml](AndroidManifes
 
 | File | Responsibility |
 | --- | --- |
-| [Progress.java](src/Progress.java) | Number order, local storage, totals and toggling |
+| [Progress.java](src/Progress.java) | Original number order and storage access |
+| [Board.java](src/Board.java) | Independent selections, totals and grid definitions |
+| [Sheet.java](src/Sheet.java) | Printable A4 export |
 | [Main.java](src/Main.java) | App grid, backup, restore and reset |
 | [Widget.java](src/Widget.java) and [Cells.java](src/Cells.java) | Widget updates, cell rendering and compatibility with older Android versions |
 | [Resources](res/) | Layouts, X marks and theme colors |
 | [Regression tests](tests/ProgressTest.java) | Checks against the original sequence and known selections |
 
+**v1.2** adds custom grids, pinned widgets, remaining totals, printable PDFs and R8 minification.
+
 **v1.1** fixes the widget header refresh. On Android 12 and newer, the header and grid now arrive together in one update.
+

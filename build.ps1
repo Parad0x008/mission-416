@@ -42,12 +42,13 @@ $cp="$work/classes$sep$android"
 javac --release 8 -cp $cp -d "$work/tests" tests/ProgressTest.java
 java -ea -cp "$work/tests$sep$cp" app.mission.grid416.ProgressTest
 jar cf "$work/code.jar" -C "$work/classes" .
-java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib $android --output $work "$work/code.jar"
+java -cp "$tools/lib/d8.jar" com.android.tools.r8.R8 --release --pg-conf shrink.pro --min-api 26 --lib $android --output $work "$work/code.jar"
 jar uf "$work/base.apk" -C $work classes.dex
 zipalign -f 4 "$work/base.apk" "$work/aligned.apk"
-java -jar "$tools/lib/apksigner.jar" sign --ks $key --ks-pass env:MISSION_PASS --out $apk "$work/aligned.apk"
+java -jar "$tools/lib/apksigner.jar" sign --v1-signing-enabled false --ks $key --ks-pass env:MISSION_PASS --out $apk "$work/aligned.apk"
 Remove-Item Env:MISSION_PASS
 java -jar "$tools/lib/apksigner.jar" verify --verbose $apk
 $permissions=aapt2 dump permissions $apk
 if($permissions -match 'uses-permission'){throw 'Unexpected permission in offline build'}
 Get-FileHash $apk
+
